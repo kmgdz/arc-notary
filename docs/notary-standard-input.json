@@ -1,0 +1,33 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "contracts/Notary.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @title Immutable fingerprint registry\n/// @notice Records prove a fingerprint was registered by an address at a time,\n/// NOT who created the file. Registration does not establish authorship or ownership.\n/// @dev All entry points are not payable. Records cannot be changed or deleted.\ncontract Notary {\n    /// @notice Maximum note length in bytes, including multibyte character encoding.\n    uint256 public constant MAX_NOTE_BYTES = 140;\n\n    /// @notice Maximum number of records returned by a single pagination request.\n    uint256 public constant MAX_PAGE_SIZE = 50;\n\n    /// @notice An immutable registration of a fingerprint.\n    /// @param hash The registered fingerprint.\n    /// @param notary The address that registered the fingerprint.\n    /// @param timestamp The registration block's timestamp.\n    /// @param blockNumber The registration block's number.\n    /// @param note An optional note, limited by its encoded byte length.\n    struct Record {\n        bytes32 hash;\n        address notary;\n        uint64 timestamp;\n        uint64 blockNumber;\n        string note;\n    }\n\n    mapping(bytes32 => Record) private records;\n    bytes32[] private hashes;\n\n    /// @notice The zero fingerprint cannot be registered.\n    error ZeroHash();\n\n    /// @notice The note exceeds the maximum encoded byte length.\n    /// @param length The supplied length in bytes.\n    /// @param max The maximum permitted length in bytes.\n    error NoteTooLong(uint256 length, uint256 max);\n\n    /// @notice The fingerprint already has an immutable registration.\n    /// @param hash The fingerprint already registered.\n    error AlreadyNotarized(bytes32 hash);\n\n    /// @notice Emitted when a fingerprint is first registered.\n    /// @param hash The registered fingerprint.\n    /// @param notary The registering address.\n    /// @param timestamp The registration block's timestamp.\n    /// @param note The associated optional note.\n    event Notarized(bytes32 indexed hash, address indexed notary, uint64 timestamp, string note);\n\n    /// @notice Register a fingerprint permanently; the first registration wins.\n    /// @param hash A nonzero fingerprint that has not been registered before.\n    /// @param note An optional note of at most MAX_NOTE_BYTES bytes.\n    /// @return id The zero-based index of the registration in insertion order.\n    function notarize(bytes32 hash, string calldata note) external returns (uint256 id) {\n        if (hash == bytes32(0)) revert ZeroHash();\n        uint256 length = bytes(note).length;\n        if (length > MAX_NOTE_BYTES) revert NoteTooLong(length, MAX_NOTE_BYTES);\n        if (records[hash].notary != address(0)) revert AlreadyNotarized(hash);\n\n        uint64 timestamp = uint64(block.timestamp);\n        records[hash] = Record({\n            hash: hash,\n            notary: msg.sender,\n            timestamp: timestamp,\n            blockNumber: uint64(block.number),\n            note: note\n        });\n        id = hashes.length;\n        hashes.push(hash);\n\n        emit Notarized(hash, msg.sender, timestamp, note);\n    }\n\n    /// @notice Look up a fingerprint's registration.\n    /// @param hash The fingerprint to look up.\n    /// @return A zeroed record if the fingerprint is unknown, otherwise its registration.\n    function getRecord(bytes32 hash) external view returns (Record memory) {\n        return records[hash];\n    }\n\n    /// @notice Check whether a fingerprint has been registered.\n    /// @param hash The fingerprint to look up.\n    /// @return Whether the fingerprint has a nonzero registering address.\n    function isNotarized(bytes32 hash) external view returns (bool) {\n        return records[hash].notary != address(0);\n    }\n\n    /// @notice Get the number of registered fingerprints.\n    /// @return The total registration count.\n    function getTotal() external view returns (uint256) {\n        return hashes.length;\n    }\n\n    /// @notice Get registrations newest first, with a maximum of MAX_PAGE_SIZE results.\n    /// @param offset Number of newest registrations to skip; zero starts at the newest.\n    /// @param limit Requested result count, clamped to MAX_PAGE_SIZE.\n    /// @return page Registrations, or an empty array for zero limit or an out-of-range offset.\n    function getLatest(uint256 offset, uint256 limit) external view returns (Record[] memory page) {\n        uint256 total = hashes.length;\n        if (offset >= total || limit == 0) return new Record[](0);\n\n        uint256 count = limit > MAX_PAGE_SIZE ? MAX_PAGE_SIZE : limit;\n        uint256 remaining = total - offset;\n        if (count > remaining) count = remaining;\n\n        page = new Record[](count);\n        uint256 newestIndex = remaining - 1;\n        for (uint256 i = 0; i < count; ++i) {\n            page[i] = records[hashes[newestIndex - i]];\n        }\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "remappings": [
+      "forge-std/=lib/forge-std/src/"
+    ],
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "metadata": {
+      "bytecodeHash": "ipfs"
+    },
+    "evmVersion": "cancun",
+    "viaIR": false,
+    "libraries": {},
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "metadata"
+        ]
+      }
+    }
+  }
+}
