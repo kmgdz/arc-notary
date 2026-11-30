@@ -1,0 +1,44 @@
+{
+  "name": "arc-notary",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Record a file's SHA-256 fingerprint on Arc with a timestamp. The file never leaves your device.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware src; s=$?; oxlint .; exit $((s>0?s:$?))",
+    "check": "bash scripts/check.sh",
+    "contracts:build": "forge build",
+    "contracts:test": "forge test"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-serif": "^5.3.0",
+    "@tanstack/react-query": "^5.62.7",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "viem": "2.57.5",
+    "wagmi": "^2.19.5"
+  },
+  "overrides": {
+    "viem": "2.57.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "oxlint": "1.91.0",
+    "oxlint-tsgolint": "7.0.2005",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~7.0.2",
+    "vite": "6.4.6"
+  }
+}

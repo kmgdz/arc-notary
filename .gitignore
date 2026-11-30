@@ -1,0 +1,39 @@
+# dependencies and build output
+node_modules
+dist
+dist-*
+
+# environment (keep the example file)
+.env
+.env.*
+!.env.example
+
+# Arc Studio debug captures
+console.jsonl
+traces.jsonl
+
+# Foundry dependencies (leading slash: src/lib is NOT ignored)
+/lib
+contracts/out
+contracts/cache
+cache
+broadcast
+
+# deployment records
+contract-metadata/
+
+# keys and keystores
+*.pem
+*.key
+*.keystore
+*.p12
+*.pfx
+keystore
+keystore.json
+UTC--*
+.circle/
+recovery_file*
+
+# editor and OS
+.DS_Store
+*.log
